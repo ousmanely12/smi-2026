@@ -37,8 +37,8 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         // Navigation SPA : toute route renvoie index.html quand on est hors ligne
         navigateFallback: '/index.html',
-        // Ne jamais intercepter les appels à l'API (on les gère en phase 2)
-        navigateFallbackDenylist: [/^\/api/],
+        // Laisser l’API et les pages statiques de démonstration suivre leurs propres routes.
+        navigateFallbackDenylist: [/^\/api/, /^\/demo(?:\/|$)/],
         cleanupOutdatedCaches: true,
       },
       devOptions: { enabled: false },
