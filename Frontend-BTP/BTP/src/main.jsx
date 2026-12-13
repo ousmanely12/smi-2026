@@ -28,13 +28,20 @@ import { ROLES_BUDGET, ROLES_INTERNES, ROLES_LECTURE_PAIEMENTS } from './roles';
 
 
 async function start() {
+  const entry = location.pathname === '/api/jury.html'
+  if (entry && !location.hash.startsWith('#jury=')) {
+    document.getElementById('root').textContent = 'Invitation incomplète. Scannez le QR avec l’appareil photo et ouvrez le lien complet dans votre navigateur.'
+    return
+  }
   if (location.hash.startsWith('#jury=')) {
+    document.getElementById('root').textContent = 'Ouverture de votre espace BATIPME-SN…'
     const code = location.hash.slice(6)
-    history.replaceState(null, '', '/')
+
     try {
       const data = await api('/auth/jury/session', {method:'POST', noAuth:true, body:{code}})
       sessionStorage.setItem('batipme_user', JSON.stringify(data.utilisateur))
       sessionStorage.setItem('batipme_token', data.access_token)
+      history.replaceState(null, '', '/')
     } catch {
       document.getElementById('root').textContent = 'Accès indisponible ou expiré. Vérifiez votre connexion et scannez un code valide.'
       return

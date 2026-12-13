@@ -1,3 +1,5 @@
+import { mkdirSync, copyFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -5,6 +7,14 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   plugins: [
     react(),
+    {
+      // Le service worker des versions antérieures exclut déjà /api/.
+      name: 'entree-jury',
+      writeBundle({ dir }) {
+        mkdirSync(join(dir, 'api'), { recursive: true })
+        copyFileSync(join(dir, 'index.html'), join(dir, 'api', 'jury.html'))
+      },
+    },
     VitePWA({
       registerType: 'prompt', // on laisse l'utilisateur choisir de mettre à jour
       includeAssets: ['favicon.svg', 'icons.svg'],
@@ -33,6 +43,7 @@ export default defineConfig({
       workbox: {
         // Met en cache l'application elle-même (JS, CSS, HTML, images)
         globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2}'],
+        globIgnores: ['api/jury.html'],
         // Ton bundle JS fait ~820 Ko : on relève la limite par sécurité
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         // Navigation SPA : toute route renvoie index.html quand on est hors ligne

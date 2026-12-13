@@ -32,7 +32,7 @@ export default function Jury() {
       <div style={{display:'flex',justifyContent:'center',gap:'2vw',flexWrap:'wrap'}}>
         {codes.map(({role,code})=><section key={role} style={{background:'white',color:'#0b2545',borderRadius:20,padding:16}}>
           <h2 style={{fontSize:'clamp(16px,1.7vw,30px)'}}>{roleLabels[role]}</h2>
-          <QRCodeSVG value={location.origin+'/#jury='+code} marginSize={4} size={420} style={{width:'min(25vw,48vh)',minWidth:210,height:'auto'}}/>
+          <QRCodeSVG value={location.origin+'/api/jury.html#jury='+code} marginSize={4} size={420} style={{width:'min(25vw,48vh)',minWidth:210,height:'auto'}}/>
         </section>)}
       </div>
       <p>Accès jusqu’au 16 décembre 2026 à 20 h (Dakar) · Données fictives partagées</p>
