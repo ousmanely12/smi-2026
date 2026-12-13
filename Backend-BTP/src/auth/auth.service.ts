@@ -1,6 +1,8 @@
 import { createHmac } from 'node:crypto';
 import { RoleUtilisateur as Role } from '../utilisateurs/entities/utilisateur.entity';
 
+// Heure de Dakar (UTC). Les captures restent valides jusqu’à cette échéance commune.
+const FIN_JURY = Date.parse('2026-12-16T20:00:00Z') / 1000;
 const jury = [
   ['cp@btpdemo.sn', Role.CHEF_PROJET],
   ['client@btpdemo.sn', Role.MAITRE_OUVRAGE_EXTERNE],
@@ -46,7 +48,8 @@ export class AuthService {
   async invitations(id: string) {
     const dg = await this.utilisateursService.findOneById(id);
     if (!dg.actif || dg.role !== Role.DIRECTEUR_GENERAL) throw new ForbiddenException();
-    const exp = Math.floor(Date.now() / 1000) + 1800;
+    const exp = FIN_JURY;
+    if (Date.now() >= exp * 1000) throw new ForbiddenException('Accès du jury expirés.');
     return Promise.all(jury.map(async (_, index) => {
       const u = await this.compte(index);
       return { role: u.role, exp, code: [index, exp, invitation(index, exp, u.id)].join('.') };
@@ -58,7 +61,7 @@ export class AuthService {
     const [index, date, signature] = code.split('.');
     const exp = Number(date);
     const now = Math.floor(Date.now()/1000);
-    if (exp <= now || exp > now + 1800) throw new UnauthorizedException();
+    if (exp <= now || exp !== FIN_JURY) throw new UnauthorizedException();
     const u = await this.compte(Number(index));
     if (signature !== invitation(Number(index), exp, u.id)) throw new UnauthorizedException();
     const { id, email, role, nom, prenom, telephone, poste, photo } = u;

@@ -35,10 +35,10 @@ export default function Jury() {
           <QRCodeSVG value={location.origin+'/#jury='+code} marginSize={4} size={420} style={{width:'min(25vw,48vh)',minWidth:210,height:'auto'}}/>
         </section>)}
       </div>
-      <p>Accès jusqu’à {new Date(codes[0].exp*1000).toLocaleTimeString('fr-FR')} · Données fictives partagées</p>
+      <p>Accès jusqu’au 16 décembre 2026 à 20 h (Dakar) · Données fictives partagées</p>
     </> : <>
-      <p>Toute personne disposant du code pourra utiliser le compte pendant 30 minutes. Les modifications seront enregistrées et visibles par les autres participants. Fermer cette page ne révoque pas les codes.</p>
-      <button disabled={busy} onClick={generate} style={{padding:16,margin:24,borderRadius:12,cursor:'pointer'}}>{busy?'Préparation…':'Générer les trois QR codes'}</button>
+      <p>Toute personne disposant du code pourra utiliser le compte jusqu’au 16 décembre 2026 à 20 h, heure de Dakar. Les modifications seront enregistrées et visibles par les autres participants. Fermer cette page ne révoque pas les codes.</p>
+      <button disabled={busy} onClick={generate} style={{padding:16,margin:24,borderRadius:12,cursor:'pointer'}}>{busy?'Préparation…':'Afficher les trois QR codes'}</button>
     </>}
     <p role="alert">{message}</p>
     <a href="/" style={{color:'white'}}>Retour à l’accueil</a>
