@@ -1,3 +1,4 @@
+import { storage } from '../api/session'
 import { useEffect, useState, useCallback } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
@@ -91,7 +92,7 @@ export default function PwaStatus() {
     }, []);
 
     const lancerSync = useCallback(async () => {
-        if (!localStorage.getItem('batipme_token')) return;
+        if (!storage().getItem('batipme_token')) return;
         const r = await synchroniser();
         if (r.envoyes > 0) setMessage(`${r.envoyes} saisie(s) synchronisée(s).`);
     }, []);

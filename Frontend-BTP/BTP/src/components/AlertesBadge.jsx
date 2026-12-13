@@ -1,10 +1,11 @@
+import { storage } from '../api/session'
 import { useState, useEffect, useRef } from 'react';
 import { Bell, X, AlertCircle, AlertTriangle, Info, CheckCheck, Trash2, RefreshCw } from 'lucide-react';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 function getToken() {
-  return localStorage.getItem('batipme_token');
+  return storage().getItem('batipme_token');
 }
 
 async function apiFetch(path, options = {}) {

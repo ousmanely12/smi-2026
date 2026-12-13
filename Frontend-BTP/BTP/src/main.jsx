@@ -5,6 +5,8 @@ import './index.css'
 import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import Layout from './components/Layout'
+import Jury from './pages/Jury'
+import { api } from './api/api'
 import Login from './pages/Login'
 import Accueil from './pages/Accueil'
 import ProjetsList from './pages/projets/ProjetsList'
@@ -25,13 +27,26 @@ import PwaStatus from './components/PwaStatus';
 import { ROLES_BUDGET, ROLES_INTERNES, ROLES_LECTURE_PAIEMENTS } from './roles';
 
 
-createRoot(document.getElementById('root')).render(
+async function start() {
+  if (location.hash.startsWith('#jury=')) {
+    const code = location.hash.slice(6)
+    history.replaceState(null, '', '/')
+    try {
+      const data = await api('/auth/jury/session', {method:'POST', noAuth:true, body:{code}})
+      sessionStorage.setItem('batipme_user', JSON.stringify(data.utilisateur))
+      sessionStorage.setItem('batipme_token', data.access_token)
+    } catch {
+      document.getElementById('root').textContent = 'Accès indisponible ou expiré. Vérifiez votre connexion et scannez un code valide.'
+      return
+    }
+  }
+  createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <PwaStatus />
       <AuthProvider>
         <Routes>
-          {/* Route publique */}
+          <Route path="/jury" element={<ProtectedRoute roles={['directeur_general']}><Jury /></ProtectedRoute>} />
           <Route path="/login" element={<Login />} />
 
           {/* Routes protégées, avec Sidebar + Topbar (Layout) */}
@@ -110,3 +125,5 @@ createRoot(document.getElementById('root')).render(
     </BrowserRouter>
   </StrictMode>,
 )
+}
+start()
