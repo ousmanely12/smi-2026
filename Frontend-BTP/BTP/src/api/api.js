@@ -1,29 +1,32 @@
+import { storage, isJury } from '../api/session'
 import { cacheGet, cacheSet, cacheClear } from './cache';
 import { enqueue, syncQueue } from './queue';
 import { oublierAcces } from './horsLigne';
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 function getToken() {
-  return localStorage.getItem('batipme_token');
+  return storage().getItem('batipme_token');
 }
 
 export function setToken(token) {
-  localStorage.setItem('batipme_token', token);
+  storage().setItem('batipme_token', token);
 }
 
 export function removeToken() {
-  localStorage.removeItem('batipme_token');
-  localStorage.removeItem('batipme_user');
+  const store = storage();
+  store.removeItem('batipme_user');
+  store.removeItem('batipme_token');
+  if (store === sessionStorage) return;
   cacheClear();
 }
 
 export function getUser() {
-  const u = localStorage.getItem('batipme_user');
+  const u = storage().getItem('batipme_user');
   return u ? JSON.parse(u) : null;
 }
 
 export function setUser(user) {
-  localStorage.setItem('batipme_user', JSON.stringify(user));
+  storage().setItem('batipme_user', JSON.stringify(user));
 }
 
 const TIMEOUT_AVEC_CACHE_MS = 5000;
@@ -43,7 +46,7 @@ export async function api(path, options = {}) {
   }
 
   // Seules les lectures sont mises en cache (pas l'IA, qui est trop dynamique)
-  const useCache = method === 'GET' && !noAuth && !path.startsWith('/ai/');
+  const useCache = !isJury() && method === 'GET' && !noAuth && !path.startsWith('/ai/');
   const cacheKey = `${getUser()?.id ?? 'anon'}:${path}`;
   const enCache = useCache ? await cacheGet(cacheKey) : undefined;
 
@@ -70,7 +73,7 @@ export async function api(path, options = {}) {
 
   if (res.status === 401 && !noAuth) {
     // Session refusée (expirée ou révoquée) : l'accès hors ligne mémorisé n'est plus valable non plus
-    oublierAcces();
+    if (!isJury()) oublierAcces();
     removeToken();
     window.location.href = '/login';
     return null;

@@ -1,3 +1,4 @@
+import { storage, isJury } from '../api/session'
 import { createContext, useContext, useState, useEffect } from 'react';
 import { getUser, setUser, setToken, removeToken, getMe, login as apiLogin } from '../api/api';
 import { accesMemorise, memoriserAcces, oublierAcces, verifierAccesHorsLigne } from '../api/horsLigne';
@@ -9,10 +10,18 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('batipme_token');
+    const token = storage().getItem('batipme_token');
     if (!token) {
       setLoading(false);
       return;
+    }
+    if (isJury()) {
+      const expiry = getUser()?.juryExp * 1000
+      const finish = () => { removeToken(); location.replace('/login') }
+      if (!(expiry > Date.now())) return finish()
+      const timer = setTimeout(finish, expiry - Date.now())
+      setLoading(false)
+      return () => clearTimeout(timer)
     }
     getMe()
       .then(u => { if (u) { setUserState(u); setUser(u); } })
@@ -50,9 +59,10 @@ export function AuthProvider({ children }) {
 
   // Sur un appareil mémorisé, on garde les données déjà chargées pour pouvoir se reconnecter sans réseau
   const logout = () => {
-    if (accesMemorise()) {
-      localStorage.removeItem('batipme_token');
-      localStorage.removeItem('batipme_user');
+    if (isJury()) { removeToken(); location.replace('/login'); return }
+    if (!isJury() && accesMemorise()) {
+      storage().removeItem('batipme_token');
+      storage().removeItem('batipme_user');
     } else {
       removeToken();
     }

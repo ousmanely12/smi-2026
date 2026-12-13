@@ -1,3 +1,4 @@
+import { isJury } from './session'
 import { get, set, del, keys } from 'idb-keyval';
 
 const PREFIX = 'queue:';
@@ -8,12 +9,14 @@ function notifier() {
 }
 
 export async function enqueue({ method = 'POST', path, body, label }) {
+    if (isJury()) throw new Error("Accès jury : connexion requise.");
     const key = `${PREFIX}${Date.now()}-${body.id}`;
     await set(key, { key, method, path, body, label, creeLe: Date.now(), erreur: null });
     notifier();
 }
 
 export async function listQueue() {
+    if (isJury()) return [];
     const toutes = (await keys())
         .filter((k) => typeof k === 'string' && k.startsWith(PREFIX))
         .sort(); // l'ordre de saisie est conservé
