@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, HardHat, Mic, Banknote, Settings, QrCode, X } from 'lucide-react';
+import { Home, HardHat, Mic, Banknote, Settings, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ROLES_ADMINISTRATION, ROLES_LECTURE_PAIEMENTS, estLectureSeule } from '../roles';
 
@@ -12,7 +12,6 @@ const navItems = [
   { to: '/assistant', icon: Mic, label: 'Assistant IA' },
   { to: '/paiements', icon: Banknote, label: 'Paiements', roles: ROLES_LECTURE_PAIEMENTS },
   { to: '/admin/utilisateurs', icon: Settings, label: 'Administration', roles: ROLES_ADMINISTRATION },
-  { to: '/jury', icon: QrCode, label: 'QR du jury', roles: ['directeur_general'] },
 ];
 
 export default function Sidebar({ isOpen, onClose }) {
